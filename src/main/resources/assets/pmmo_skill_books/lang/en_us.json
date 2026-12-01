@@ -13,6 +13,7 @@
   "pmmo_skill_books.message.max_level": "That skill is already at max level.",
   "pmmo_skill_books.message.grant_cancelled": "Something prevented you from using this.",
   "pmmo_skill_books.message.skill_choice": "[%1$s, or %2$s]",
+  "pmmo_skill_books.message.skill_choice_more": "[%1$s, or %2$s more]",
 
   "pmmo_skill_books.screen.grant_skill.choose_skill": "Choose a Skill",
   "pmmo_skill_books.screen.grant_skill.grant_effect": "Effect",

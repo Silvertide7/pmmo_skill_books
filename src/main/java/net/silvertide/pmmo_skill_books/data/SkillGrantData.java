@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.silvertide.pmmo_skill_books.PMMOSkillBooks;
 import net.silvertide.pmmo_skill_books.grant.GrantMessages;
 
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -39,6 +40,9 @@ public record SkillGrantData(String nameKey, List<String> skills, ApplicationTyp
     private static final String NBT_TEXTURE_TYPE = "texture_type";
     private static final String NBT_RANK = "rank";
     private static final String NBT_COLOR = "color";
+
+    /** Past this many skills, the tooltip names the first few and counts the rest; the picker shows them all. */
+    private static final int MAX_LISTED_SKILLS = 4;
 
     public static Optional<SkillGrantData> read(ItemStack stack) {
         return getModTag(stack).flatMap(SkillGrantData::fromTag);
@@ -113,19 +117,24 @@ public record SkillGrantData(String nameKey, List<String> skills, ApplicationTyp
         return skills.size() > 1;
     }
 
-    /** "Mining" for one skill, "[Mining, Combat, or Magic]" for several. */
+    /** "Mining" for one skill, "[Mining, Combat, or Magic]" for several, "[Mining, Combat, Magic, or 9 more]" past four. */
     public Component skillNamesText() {
         if (!offersChoice()) {
             return GrantMessages.skillName(skills.get(0));
         }
 
-        MutableComponent allButLast = Component.empty();
-        for (int i = 0; i < skills.size() - 1; i++) {
-            if (i > 0) allButLast.append(", ");
-            allButLast.append(GrantMessages.skillName(skills.get(i)));
+        boolean tooManyToList = skills.size() > MAX_LISTED_SKILLS;
+        int namedCount = tooManyToList ? MAX_LISTED_SKILLS - 1 : skills.size() - 1;
+        MutableComponent named = Component.empty();
+        for (int i = 0; i < namedCount; i++) {
+            if (i > 0) named.append(", ");
+            named.append(GrantMessages.skillName(skills.get(i)));
+        }
+        if (tooManyToList) {
+            return Component.translatable("pmmo_skill_books.message.skill_choice_more", named, skills.size() - namedCount);
         }
         Component last = GrantMessages.skillName(skills.get(skills.size() - 1));
-        return Component.translatable("pmmo_skill_books.message.skill_choice", allButLast, last);
+        return Component.translatable("pmmo_skill_books.message.skill_choice", named, last);
     }
 
     private static Optional<CompoundTag> getModTag(ItemStack stack) {
@@ -151,12 +160,10 @@ public record SkillGrantData(String nameKey, List<String> skills, ApplicationTyp
 
     /** A {@link Color} name or "#rrggbb". Anything else is blue. */
     private static int parseColor(String value, TextureType textureType) {
-        if (value.startsWith("#") && value.length() == 7) {
-            try {
-                return Integer.parseInt(value.substring(1), 16);
-            } catch (NumberFormatException notHex) {
-                return Color.BLUE.rgb(textureType);
-            }
+        String hexDigits = value.startsWith("#") ? value.substring(1) : "";
+        // Checks each digit, because Integer.parseInt would also accept a sign, like "#-12345".
+        if (hexDigits.length() == 6 && hexDigits.chars().allMatch(HexFormat::isHexDigit)) {
+            return HexFormat.fromHexDigits(hexDigits);
         }
         return parseEnum(Color.class, value, Color.BLUE).rgb(textureType);
     }

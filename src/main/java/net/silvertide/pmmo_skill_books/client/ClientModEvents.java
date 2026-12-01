@@ -33,9 +33,9 @@ public final class ClientModEvents {
     }
 
     /** Tints the overlay layer with the item's color. Items without valid data (like the creative tab icon) are blue books. */
-    // ponytail: reads the NBT for every tinted quad each frame, like vanilla potions. Cache by stack if it ever profiles hot.
     @SubscribeEvent
     public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
+        // ponytail: reads the NBT for every tinted quad each frame, like vanilla potions. Cache by stack if it ever profiles hot.
         event.register(
                 (stack, tintIndex) -> tintIndex == OVERLAY_TINT_INDEX
                         ? SkillGrantData.read(stack).map(SkillGrantData::color).orElse(Color.BLUE.rgb(TextureType.SKILLBOOK))

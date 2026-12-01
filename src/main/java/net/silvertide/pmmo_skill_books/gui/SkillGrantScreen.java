@@ -44,6 +44,15 @@ public class SkillGrantScreen extends Screen {
     private static final int TEXT_PRESSED_OR_SELECTED = 0xFCF5E5;
     private static final int TEXT_DISABLED = 0x6A6969;
 
+    // The scrollbar sits in the page margin left of the cards and only shows with more than VISIBLE_CARD_COUNT skills.
+    // ponytail: drawn with fill() in the panel's colors; swap for a sprite in TEXTURE if it should match the art more.
+    private static final int SCROLLBAR_X = 14;
+    private static final int SCROLLBAR_WIDTH = 2;
+    private static final int SCROLLBAR_MIN_THUMB_HEIGHT = 8;
+    private static final int SCROLLBAR_TRACK = 0xFFE1C88C;
+    private static final int SCROLLBAR_THUMB = 0xFF9D9265;
+    private static final int SCROLLBAR_THUMB_ACTIVE = 0xFF4F4231;
+
     private final SkillGrantData book;
     private final List<SkillCard> skillCards = new ArrayList<>();
     private final PanelButton confirmButton;
@@ -51,6 +60,7 @@ public class SkillGrantScreen extends Screen {
 
     private int selectedCardIndex = -1;
     private int scrollOffset = 0;
+    private boolean draggingScrollbar = false;
 
     public SkillGrantScreen(SkillGrantData book) {
         super(Component.empty());
@@ -77,6 +87,7 @@ public class SkillGrantScreen extends Screen {
         for (SkillCard card : skillCards) {
             card.render(graphics, mouseX, mouseY);
         }
+        renderScrollbar(graphics, mouseX, mouseY);
         confirmButton.render(graphics, mouseX, mouseY);
         closeButton.render(graphics, mouseX, mouseY);
 
@@ -103,6 +114,11 @@ public class SkillGrantScreen extends Screen {
             if (anyPressed) {
                 return true;
             }
+            if (canScroll() && isOverScrollbar(mouseX, mouseY)) {
+                draggingScrollbar = true;
+                scrollToMouse(mouseY);
+                return true;
+            }
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
@@ -110,6 +126,7 @@ public class SkillGrantScreen extends Screen {
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+            draggingScrollbar = false;
             for (PressableArea area : pressableAreas()) {
                 area.release(mouseX, mouseY);
             }
@@ -117,12 +134,73 @@ public class SkillGrantScreen extends Screen {
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
-    // ponytail: scroll wheel only, no scrollbar. Add one if players miss that the list scrolls.
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (draggingScrollbar) {
+            scrollToMouse(mouseY);
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        int maxScrollOffset = Math.max(0, skillCards.size() - VISIBLE_CARD_COUNT);
-        scrollOffset = Mth.clamp(scrollOffset - (int) Math.signum(delta), 0, maxScrollOffset);
+        setScrollOffset(scrollOffset - (int) Math.signum(delta));
         return true;
+    }
+
+    private void setScrollOffset(int offset) {
+        scrollOffset = Mth.clamp(offset, 0, maxScrollOffset());
+    }
+
+    private int maxScrollOffset() {
+        return Math.max(0, skillCards.size() - VISIBLE_CARD_COUNT);
+    }
+
+    private boolean canScroll() {
+        return maxScrollOffset() > 0;
+    }
+
+    private void renderScrollbar(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (!canScroll()) {
+            return;
+        }
+        int left = panelLeft() + SCROLLBAR_X;
+        graphics.fill(left, scrollbarTop(), left + SCROLLBAR_WIDTH, scrollbarTop() + scrollbarHeight(), SCROLLBAR_TRACK);
+        int thumbColor = draggingScrollbar || isOverScrollbar(mouseX, mouseY) ? SCROLLBAR_THUMB_ACTIVE : SCROLLBAR_THUMB;
+        graphics.fill(left, thumbTop(), left + SCROLLBAR_WIDTH, thumbTop() + thumbHeight(), thumbColor);
+    }
+
+    /** Moves the list so the thumb's middle follows the mouse. */
+    private void scrollToMouse(double mouseY) {
+        double thumbTravel = scrollbarHeight() - thumbHeight();
+        double fraction = (mouseY - scrollbarTop() - thumbHeight() / 2.0) / thumbTravel;
+        setScrollOffset((int) Math.round(fraction * maxScrollOffset()));
+    }
+
+    private boolean isOverScrollbar(double mouseX, double mouseY) {
+        int left = panelLeft() + SCROLLBAR_X;
+        // One pixel of slack on the left only; the pixel to the right is already part of the cards' slack.
+        return mouseX >= left - 1 && mouseX < left + SCROLLBAR_WIDTH
+                && mouseY >= scrollbarTop() && mouseY < scrollbarTop() + scrollbarHeight();
+    }
+
+    /** The track runs alongside the visible cards. */
+    private int scrollbarTop() {
+        return panelTop() + SkillCard.LIST_Y;
+    }
+
+    private int scrollbarHeight() {
+        return VISIBLE_CARD_COUNT * (SkillCard.HEIGHT + SkillCard.GAP) - SkillCard.GAP;
+    }
+
+    /** Shows how much of the list is visible, but never so small it's hard to grab. */
+    private int thumbHeight() {
+        return Math.max(SCROLLBAR_MIN_THUMB_HEIGHT, scrollbarHeight() * VISIBLE_CARD_COUNT / skillCards.size());
+    }
+
+    private int thumbTop() {
+        return scrollbarTop() + (scrollbarHeight() - thumbHeight()) * scrollOffset / maxScrollOffset();
     }
 
     @Override
