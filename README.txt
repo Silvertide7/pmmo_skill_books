@@ -1,7 +1,9 @@
 Project MMO: Skill Books
 
-This mod adds many different skill books that give you XP or Levels in Project MMO Skills
+Adds a customizable skill book item that grants XP or levels in Project MMO skills, or sets a skill to a level.
 
-It also adds a basic class system. You can only take a maximum of 2 classes, and 1 subclass per those classes. I am still adding classes and subclasses.
-These have no configuration in any way, you must add the perks and loot tables yourselves for these to drop.
+The creative tab has XP and level books for the common PMMO skills. Modpacks can make their own books with /give
+or loot tables by setting the item's NBT (skills, application type and value, XP level cost, texture, rank and color).
+Books with more than one skill let the player choose which skill to improve.
 
+Requires Project MMO.

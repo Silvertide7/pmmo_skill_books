@@ -1,375 +1,360 @@
 package net.silvertide.pmmo_skill_books.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.StringUtil;
+import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.silvertide.pmmo_skill_books.PMMOSkillBooks;
-import net.silvertide.pmmo_skill_books.items.components.SkillGrantData;
+import net.silvertide.pmmo_skill_books.data.SkillGrantData;
+import net.silvertide.pmmo_skill_books.grant.GrantMessages;
 import net.silvertide.pmmo_skill_books.network.PacketHandler;
 import net.silvertide.pmmo_skill_books.network.server_packets.SB_GrantSkill;
-import net.silvertide.pmmo_skill_books.utils.GUIUtil;
-import net.silvertide.pmmo_skill_books.utils.SkillGrantUtil;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
+/**
+ * Lets the player pick which skill a multi-skill book improves. Skills are listed as cards on the left; the right side
+ * previews the effect. Confirm sends {@link SB_GrantSkill}, and the server closes the screen once the grant succeeds.
+ * <p>
+ * Every sprite comes from {@link #TEXTURE}: the panel at the top, with the card and button states below it.
+ * All positions are in pixels from the panel's top-left corner.
+ */
 @OnlyIn(Dist.CLIENT)
 public class SkillGrantScreen extends Screen {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(PMMOSkillBooks.MOD_ID, "textures/gui/gui_skill_grant.png");
-    private static final int SCREEN_WIDTH = 206;
-    private static final int SCREEN_HEIGHT = 137;
+    private static final ResourceLocation TEXTURE = PMMOSkillBooks.id("textures/gui/gui_skill_grant.png");
+    private static final int PANEL_WIDTH = 206;
+    private static final int PANEL_HEIGHT = 137;
 
-    //CLOSE BUTTON CONSTANTS
-    private static final int CONFIRM_BUTTON_X = 108;
-    private static final int CONFIRM_BUTTON_Y = 109;
-    private static final int CONFIRM_BUTTON_WIDTH = 38;
-    private static final int CONFIRM_BUTTON_HEIGHT = 9;
+    private static final int SKILL_LIST_CENTER_X = 57;
+    private static final int EFFECT_COLUMN_CENTER_X = 150;
+    private static final int HEADING_Y = 15;
+    private static final int EFFECT_PREVIEW_Y = 40;
+    private static final int VISIBLE_CARD_COUNT = 4;
 
-    private static final int CLOSE_BUTTON_X = 150;
-    private static final int CLOSE_BUTTON_Y = 109;
-    private static final int CLOSE_BUTTON_WIDTH = 38;
-    private static final int CLOSE_BUTTON_HEIGHT = 9;
+    private static final int TEXT_HEADING = 0x000000;
+    private static final int TEXT_NORMAL = 0x4F4231;
+    private static final int TEXT_HOVERED = 0x000000;
+    private static final int TEXT_PRESSED_OR_SELECTED = 0xFCF5E5;
+    private static final int TEXT_DISABLED = 0x6A6969;
 
-    private boolean hoveringCloseButton = false;
-    private boolean closeButtonDown = false;
-    private boolean hoveringConfirmButton = false;
-    private boolean confirmButtonDown = false;
+    private final SkillGrantData book;
+    private final List<SkillCard> skillCards = new ArrayList<>();
+    private final PanelButton confirmButton;
+    private final PanelButton closeButton;
 
-    private final SkillGrantData skillGrantData;
-
-    private String selectedSkill = "";
     private int selectedCardIndex = -1;
-    private List<SkillChoiceCard> choiceCards;
+    private int scrollOffset = 0;
 
-    public SkillGrantScreen(SkillGrantData skillGrantData) {
-        super(Component.literal(""));
-        this.skillGrantData = skillGrantData;
-        createSkillChoiceCards();
-    }
-
-
-    public void createSkillChoiceCards() {
-        this.choiceCards = new ArrayList<>();
-        int index = 0;
-        for (String skill : this.skillGrantData.skills()) {
-            SkillChoiceCard skillChoiceCard = new SkillChoiceCard(this, index, skill);
-            this.choiceCards.add(skillChoiceCard);
-            index++;
+    public SkillGrantScreen(SkillGrantData book) {
+        super(Component.empty());
+        this.book = book;
+        for (int i = 0; i < book.skills().size(); i++) {
+            skillCards.add(new SkillCard(i));
         }
+        confirmButton = new PanelButton(108, 109, "pmmo_skill_books.screen.grant_skill.confirm", this::hasSelection, this::sendPickToServer);
+        closeButton = new PanelButton(150, 109, "pmmo_skill_books.screen.grant_skill.close", () -> true, this::onClose);
     }
 
     @Override
-    public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        try {
-            renderBackground(guiGraphics, mouseX, mouseY, partialTicks);
-            super.render(guiGraphics, mouseX, mouseY, partialTicks);
-        } catch (Exception ignore) {
-            onClose();
+    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
+        graphics.blit(TEXTURE, panelLeft(), panelTop(), 0, 0, PANEL_WIDTH, PANEL_HEIGHT);
+
+        drawCenteredText(graphics, Component.translatable("pmmo_skill_books.screen.grant_skill.choose_skill"),
+                panelLeft() + SKILL_LIST_CENTER_X, panelTop() + HEADING_Y, 0.85F, 100, TEXT_HEADING);
+        drawCenteredText(graphics, Component.translatable("pmmo_skill_books.screen.grant_skill.grant_effect"),
+                panelLeft() + EFFECT_COLUMN_CENTER_X, panelTop() + HEADING_Y, 0.85F, 100, TEXT_HEADING);
+        drawCenteredText(graphics, effectPreview(),
+                panelLeft() + EFFECT_COLUMN_CENTER_X, panelTop() + EFFECT_PREVIEW_Y, 0.7F, 80, TEXT_HEADING);
+
+        for (SkillCard card : skillCards) {
+            card.render(graphics, mouseX, mouseY);
         }
+        confirmButton.render(graphics, mouseX, mouseY);
+        closeButton.render(graphics, mouseX, mouseY);
+
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
-    public void renderBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        renderScreenBackground(guiGraphics);
-
-        renderGrantInformation(guiGraphics);
-        renderSkillTitle(guiGraphics);
-        renderGainTitle(guiGraphics);
-        renderButtons(guiGraphics, mouseX, mouseY);
-
-        if(!choiceCards.isEmpty()) {
-            for(SkillChoiceCard choiceCard : choiceCards) {
-                choiceCard.render(guiGraphics, mouseX, mouseY);
-            }
-        }
-    }
-
-    private void renderButtons(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        renderConfirmButton(guiGraphics, mouseX, mouseY);
-        renderCloseButton(guiGraphics, mouseX, mouseY);
-    }
-
-    private void renderConfirmButton(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        int buttonX = this.getScreenStartX() + CONFIRM_BUTTON_X;
-        int buttonY = this.getScreenStartY() + CONFIRM_BUTTON_Y;
-        this.hoveringConfirmButton = isHoveringConfirmButton(mouseX, mouseY);
-
-        guiGraphics.blit(TEXTURE, buttonX, buttonY, 0, getConfirmButtonVertOffset(), CONFIRM_BUTTON_WIDTH, CONFIRM_BUTTON_HEIGHT);
-        Component text = Component.translatable("pmmo_skill_books.screen.grant_skill.confirm");
-        GUIUtil.drawScaledCenteredWordWrap(guiGraphics, 0.7F, this.font, text, buttonX + CONFIRM_BUTTON_WIDTH / 2, buttonY +  + CONFIRM_BUTTON_HEIGHT / 2, 100, getConfirmTextColor());
-    }
-
-    private int getConfirmButtonVertOffset() {
-        if(this.selectedCardIndex < 0) {
-            return 224;
-        } else if (this.confirmButtonDown) {
-            return 214;
-        } else if (this.hoveringConfirmButton) {
-            return 204;
-        } else {
-            return 194;
-        }
-    }
-
-    private int getConfirmTextColor() {
-        if(this.selectedCardIndex < 0) {
-            return 0x6A6969;
-        } else if(this.confirmButtonDown) {
-            return 0xFCF5E5;
-        } else if (this.hoveringConfirmButton) {
-            return 0x000000;
-        } else {
-            return 0x4F4231;
-        }
-    }
-
-    private boolean isHoveringConfirmButton(double mouseX, double mouseY) {
-        return isHovering(CONFIRM_BUTTON_X, CONFIRM_BUTTON_Y, CONFIRM_BUTTON_WIDTH, CONFIRM_BUTTON_HEIGHT, mouseX, mouseY);
-    }
-
-    private void renderCloseButton(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        int buttonX = this.getScreenStartX() + CLOSE_BUTTON_X;
-        int buttonY = this.getScreenStartY() + CLOSE_BUTTON_Y;
-        this.hoveringCloseButton = isHoveringCloseButton(mouseX, mouseY);
-
-        guiGraphics.blit(TEXTURE, buttonX, buttonY, 0, getCloseButtonVertOffset(), CLOSE_BUTTON_WIDTH, CLOSE_BUTTON_HEIGHT);
-        Component text = Component.translatable("pmmo_skill_books.screen.grant_skill.close");
-        GUIUtil.drawScaledCenteredWordWrap(guiGraphics, 0.7F, this.font, text, buttonX + CLOSE_BUTTON_WIDTH / 2, buttonY +  + CLOSE_BUTTON_HEIGHT / 2, 100, getCloseTextColor());
-    }
-
-    private int getCloseButtonVertOffset() {
-        if (this.closeButtonDown) {
-            return 214;
-        } else if (this.hoveringCloseButton) {
-            return 204;
-        } else {
-            return 194;
-        }
-    }
-
-    private int getCloseTextColor() {
-        if(this.closeButtonDown) {
-            return 0xFCF5E5;
-        } else if (this.hoveringCloseButton) {
-            return 0x000000;
-        } else {
-            return 0x4F4231;
-        }
-    }
-
-    private boolean isHoveringCloseButton(double mouseX, double mouseY) {
-        return isHovering(CLOSE_BUTTON_X, CLOSE_BUTTON_Y, CLOSE_BUTTON_WIDTH, CLOSE_BUTTON_HEIGHT, mouseX, mouseY);
-    }
-
-    private void renderScreenBackground(GuiGraphics guiGraphics) {
-        int x = this.getScreenStartX();
-        int y = this.getScreenStartY();
-
-        guiGraphics.blit(TEXTURE, x, y, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    }
-
-    private void renderGrantInformation(@NotNull GuiGraphics guiGraphics) {
-        int x = this.getScreenStartX() + 150;
-        int y = this.getScreenStartY() + 40;
-
-        String skill = "Skill";
-        if(!StringUtil.isNullOrEmpty(this.selectedSkill)) {
-            skill = GUIUtil.getTranslatedSkillString(this.selectedSkill);
-        }
-
-        Component text = Component.translatable(SkillGrantUtil.getSkillBookEffectTranslationKey(skillGrantData.getApplicationType(), skillGrantData.applicationValue()), skillGrantData.applicationValue(), skill);
-
-        GUIUtil.drawScaledCenteredWordWrap(guiGraphics, 0.70F, this.font, text, x, y, 80, 0x000000);
-
-    }
-
-    private void renderSkillTitle(GuiGraphics guiGraphics) {
-        int textX = this.getScreenStartX() + 57;
-        int textY = this.getScreenStartY() + 15;
-
-        Component buttonTextComp = Component.translatable("pmmo_skill_books.screen.grant_skill.choose_skill");
-        GUIUtil.drawScaledCenteredWordWrap(guiGraphics, 0.85F, this.font, buttonTextComp, textX, textY, 100, 0x000000);
-    }
-
-    private void renderGainTitle(GuiGraphics guiGraphics) {
-        int textX = this.getScreenStartX() + 150;
-        int textY = this.getScreenStartY() + 15;
-
-        Component buttonTextComp = Component.translatable("pmmo_skill_books.screen.grant_skill.grant_effect");
-        GUIUtil.drawScaledCenteredWordWrap(guiGraphics, 0.85F, this.font, buttonTextComp, textX, textY, 100, 0x000000);
-    }
-
-    private int getScreenStartX() {
-        return (this.width - SCREEN_WIDTH) / 2;
-    }
-
-    private int getScreenStartY() {
-        return (this.height - SCREEN_HEIGHT) / 2;
-    }
-
-    private boolean isHovering(int x, int y, int width, int height, double mouseX, double mouseY) {
-        return GUIUtil.isHovering(this.getScreenStartX(), this.getScreenStartY(), x, y, width, height, mouseX, mouseY);
-    }
-
-    @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if(this.confirmButtonDown && this.hoveringConfirmButton) {
-            PacketHandler.sendToServer(new SB_GrantSkill(this.selectedSkill, skillGrantData.applicationType(), skillGrantData.applicationValue(), skillGrantData.experienceCost()));
-            this.confirmButtonDown = false;
-            this.closeButtonDown = false;
-            return true;
-        } else if(this.closeButtonDown && this.hoveringCloseButton) {
-            this.onClose();
-
-            this.confirmButtonDown = false;
-            this.closeButtonDown = false;
-            return true;
-        } else {
-            for(SkillChoiceCard card : this.choiceCards) {
-                card.mouseReleased();
-            }
-        }
-
-        this.confirmButtonDown = false;
-        this.closeButtonDown = false;
-        return super.mouseReleased(mouseX, mouseY, button);
+    /** "+3 Mining Levels" for the selected skill, or "+3 Skill Levels" before one is picked. */
+    private Component effectPreview() {
+        Component skill = hasSelection()
+                ? GrantMessages.skillName(selectedSkill())
+                : Component.translatable("pmmo_skill_books.screen.grant_skill.skill_placeholder");
+        return GrantMessages.effect(book.applicationType(), book.applicationValue(), skill);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if(this.hoveringConfirmButton && this.selectedCardIndex >= 0) {
-            confirmButtonDown = true;
-            return true;
-        } else if(this.hoveringCloseButton) {
-            closeButtonDown = true;
-            return true;
-        } else {
-            for(SkillChoiceCard card : this.choiceCards) {
-                card.mouseClicked();
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+            // Offer the press to every area, not just until one takes it, so each also clears any stale pressed
+            // state, for example from a release that happened outside the window. Areas never overlap.
+            boolean anyPressed = false;
+            for (PressableArea area : pressableAreas()) {
+                anyPressed |= area.press(mouseX, mouseY);
+            }
+            if (anyPressed) {
+                return true;
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public boolean isPauseScreen() { return false; }
-
-    public String getSelectedSkill() {
-        return selectedSkill;
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+            for (PressableArea area : pressableAreas()) {
+                area.release(mouseX, mouseY);
+            }
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
-    public void setSelectedSkill(int index, String selectedSkill) {
-        this.selectedCardIndex = index;
-        this.selectedSkill = selectedSkill;
+    // ponytail: scroll wheel only, no scrollbar. Add one if players miss that the list scrolls.
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        int maxScrollOffset = Math.max(0, skillCards.size() - VISIBLE_CARD_COUNT);
+        scrollOffset = Mth.clamp(scrollOffset - (int) Math.signum(delta), 0, maxScrollOffset);
+        return true;
+    }
 
-        for(SkillChoiceCard choiceCard : this.choiceCards) {
-            choiceCard.setIsSelected(choiceCard.getIndex() == index);
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    private List<PressableArea> pressableAreas() {
+        List<PressableArea> areas = new ArrayList<>(skillCards);
+        areas.add(confirmButton);
+        areas.add(closeButton);
+        return areas;
+    }
+
+    private boolean hasSelection() {
+        return selectedCardIndex >= 0;
+    }
+
+    private String selectedSkill() {
+        return book.skills().get(selectedCardIndex);
+    }
+
+    private void sendPickToServer() {
+        PacketHandler.sendToServer(new SB_GrantSkill(selectedSkill()));
+    }
+
+    private int panelLeft() {
+        return (width - PANEL_WIDTH) / 2;
+    }
+
+    private int panelTop() {
+        return (height - PANEL_HEIGHT) / 2;
+    }
+
+    /** Draws scaled, word-wrapped text centered on (centerX, centerY), in screen coordinates. */
+    private void drawCenteredText(GuiGraphics graphics, Component text, int centerX, int centerY, float scale, int lineWidth, int color) {
+        if (text.getString().isEmpty()) {
+            return;
+        }
+
+        float scaledTextWidth = font.width(text) * scale;
+        float scaledLineHeight = font.lineHeight * scale;
+        float wrappedWidth = Math.min(scaledTextWidth, lineWidth);
+        int x = (int) ((centerX - wrappedWidth / 2) / scale);
+        int y = (int) ((centerY - scaledLineHeight / 3) / scale);
+
+        graphics.pose().pushPose();
+        graphics.pose().scale(scale, scale, scale);
+        graphics.drawWordWrap(font, text, x, y, (int) (lineWidth / scale), color);
+        graphics.pose().popPose();
+    }
+
+    /**
+     * Something on the panel that activates when the left mouse button is pressed and then released over it,
+     * so moving off before letting go cancels, like vanilla buttons.
+     */
+    private abstract class PressableArea {
+        private final int width;
+        private final int height;
+        protected boolean pressed = false;
+
+        PressableArea(int width, int height) {
+            this.width = width;
+            this.height = height;
+        }
+
+        /** Screen x of the left edge. */
+        abstract int left();
+
+        /** Screen y of the top edge. */
+        abstract int top();
+
+        abstract void activate();
+
+        boolean isActive() {
+            return true;
+        }
+
+        boolean isMouseOver(double mouseX, double mouseY) {
+            // One pixel of slack on every side, so the sprite's outline counts as part of it.
+            return mouseX >= left() - 1 && mouseX < left() + width + 1
+                    && mouseY >= top() - 1 && mouseY < top() + height + 1;
+        }
+
+        /** Returns true if this area took the press. */
+        boolean press(double mouseX, double mouseY) {
+            pressed = isActive() && isMouseOver(mouseX, mouseY);
+            return pressed;
+        }
+
+        void release(double mouseX, double mouseY) {
+            boolean shouldActivate = pressed && isActive() && isMouseOver(mouseX, mouseY);
+            pressed = false;
+            if (shouldActivate) {
+                activate();
+            }
         }
     }
 
+    /** A small text button: Confirm or Close. */
+    private class PanelButton extends PressableArea {
+        private static final int WIDTH = 38;
+        private static final int HEIGHT = 9;
+        private static final int SPRITE_V_NORMAL = 194;
+        private static final int SPRITE_V_HOVERED = 204;
+        private static final int SPRITE_V_PRESSED = 214;
+        private static final int SPRITE_V_DISABLED = 224;
 
-    private class SkillChoiceCard {
-        private static final int CARD_X = 17;
-        private static final int CARD_Y = 26;
-        private static final int CARD_WIDTH = 82;
-        private static final int CARD_HEIGHT = 18;
+        private final int x;
+        private final int y;
+        private final String labelKey;
+        private final BooleanSupplier enabled;
+        private final Runnable onActivate;
 
-        // Control Data
-        private boolean isCardPressed = false;
+        PanelButton(int x, int y, String labelKey, BooleanSupplier enabled, Runnable onActivate) {
+            super(WIDTH, HEIGHT);
+            this.x = x;
+            this.y = y;
+            this.labelKey = labelKey;
+            this.enabled = enabled;
+            this.onActivate = onActivate;
+        }
 
-        //Incoming Instance Data
-        private final SkillGrantScreen skillGrantScreen;
+        @Override
+        int left() {
+            return panelLeft() + x;
+        }
+
+        @Override
+        int top() {
+            return panelTop() + y;
+        }
+
+        @Override
+        boolean isActive() {
+            return enabled.getAsBoolean();
+        }
+
+        @Override
+        void activate() {
+            onActivate.run();
+        }
+
+        void render(GuiGraphics graphics, int mouseX, int mouseY) {
+            int spriteV;
+            int textColor;
+            if (!isActive()) {
+                spriteV = SPRITE_V_DISABLED;
+                textColor = TEXT_DISABLED;
+            } else if (pressed) {
+                spriteV = SPRITE_V_PRESSED;
+                textColor = TEXT_PRESSED_OR_SELECTED;
+            } else if (isMouseOver(mouseX, mouseY)) {
+                spriteV = SPRITE_V_HOVERED;
+                textColor = TEXT_HOVERED;
+            } else {
+                spriteV = SPRITE_V_NORMAL;
+                textColor = TEXT_NORMAL;
+            }
+
+            graphics.blit(TEXTURE, left(), top(), 0, spriteV, WIDTH, HEIGHT);
+            drawCenteredText(graphics, Component.translatable(labelKey), left() + WIDTH / 2, top() + HEIGHT / 2, 0.7F, 100, textColor);
+        }
+    }
+
+    /** One skill in the list. Only {@link #VISIBLE_CARD_COUNT} cards show at a time; the rest are scrolled away. */
+    private class SkillCard extends PressableArea {
+        private static final int WIDTH = 82;
+        private static final int HEIGHT = 18;
+        private static final int GAP = 2;
+        private static final int LIST_X = 17;
+        private static final int LIST_Y = 26;
+        private static final int SPRITE_V_NORMAL = 137;
+        private static final int SPRITE_V_HOVERED = 156;
+        private static final int SPRITE_V_SELECTED = 175;
+
         private final int index;
-        private final String skill;
 
-        private boolean isHoveringCard = false;
-        private boolean isSelected = false;
-
-        public SkillChoiceCard(SkillGrantScreen skillGrantScreen, int index, String skill) {
-            this.skillGrantScreen = skillGrantScreen;
+        SkillCard(int index) {
+            super(WIDTH, HEIGHT);
             this.index = index;
-            this.skill = skill;
         }
 
-        public void render(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-            isHoveringCard = this.isHoveringOnCard(0,0, CARD_WIDTH, CARD_HEIGHT, mouseX, mouseY);
-
-            renderCard(guiGraphics);
-            renderSkillText(guiGraphics);
+        @Override
+        int left() {
+            return panelLeft() + LIST_X;
         }
 
-
-        private void renderCard(GuiGraphics guiGraphics) {
-            guiGraphics.blit(TEXTURE, getCardStartX(), getCardStartY(), 0, getCardVertOffset(), CARD_WIDTH, CARD_HEIGHT);
+        @Override
+        int top() {
+            return panelTop() + LIST_Y + visibleRow() * (HEIGHT + GAP);
         }
 
-        private int getCardVertOffset() {
-            if(this.isSelected) {
-                return 175;
-            } else if (this.isHoveringCard)   {
-                return 156;
+        @Override
+        boolean isActive() {
+            return isVisible();
+        }
+
+        @Override
+        void activate() {
+            selectedCardIndex = index;
+        }
+
+        void render(GuiGraphics graphics, int mouseX, int mouseY) {
+            if (!isVisible()) {
+                return;
+            }
+
+            int spriteV;
+            int textColor;
+            if (selectedCardIndex == index) {
+                spriteV = SPRITE_V_SELECTED;
+                textColor = TEXT_PRESSED_OR_SELECTED;
+            } else if (isMouseOver(mouseX, mouseY)) {
+                spriteV = SPRITE_V_HOVERED;
+                textColor = TEXT_HOVERED;
             } else {
-                return 137;
+                spriteV = SPRITE_V_NORMAL;
+                textColor = TEXT_NORMAL;
             }
+
+            graphics.blit(TEXTURE, left(), top(), 0, spriteV, WIDTH, HEIGHT);
+            drawCenteredText(graphics, GrantMessages.skillName(book.skills().get(index)),
+                    left() + WIDTH / 2, top() + HEIGHT / 2, 0.7F, 90, textColor);
         }
 
-        private void renderSkillText(GuiGraphics guiGraphics) {
-            int textOffsetX = CARD_WIDTH / 2;
-            int textOffsetY = CARD_HEIGHT / 2;
-            float textScale = 0.7F;
-
-            Component skill = Component.translatable("pmmo." + this.skill);
-            GUIUtil.drawScaledCenteredWordWrap(guiGraphics, textScale, skillGrantScreen.font, skill, getCardStartX() + textOffsetX, getCardStartY() + textOffsetY, 90, getSkillTextColor());
+        private int visibleRow() {
+            return index - scrollOffset;
         }
 
-        private int getSkillTextColor() {
-            if(this.isSelected) {
-                return 0xFCF5E5;
-            } else if (this.isHoveringCard) {
-                return 0x000000;
-            } else {
-                return 0x4F4231;
-            }
-        }
-
-        private boolean isHoveringOnCard(int x, int y, int width, int height, double mouseX, double mouseY) {
-            return GUIUtil.isHovering(getCardStartX(), getCardStartY(), x, y, width, height, mouseX, mouseY);
-        }
-
-        // HELPERS
-        private int getCardStartX() {
-            return skillGrantScreen.getScreenStartX() + CARD_X;
-        }
-
-        private int getCardStartY() {
-            return skillGrantScreen.getScreenStartY() + CARD_Y + (this.index * (CARD_HEIGHT + 2));
-        }
-
-        public void mouseReleased() {
-            if(isCardPressed && isHoveringCard) {
-                handleCardPress();
-            }
-            this.isCardPressed = false;
-        }
-
-        public void mouseClicked() {
-            if(this.isHoveringCard) this.isCardPressed = true;
-        }
-
-        private void handleCardPress() {
-            this.skillGrantScreen.setSelectedSkill(this.index, this.skill);
-        }
-
-        public void setIsSelected(boolean isSelected) {
-            this.isSelected = isSelected;
-        }
-
-        public int getIndex() {
-            return this.index;
+        private boolean isVisible() {
+            return visibleRow() >= 0 && visibleRow() < VISIBLE_CARD_COUNT;
         }
     }
 }
