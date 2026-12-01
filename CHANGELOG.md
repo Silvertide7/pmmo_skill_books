@@ -28,7 +28,8 @@ Clients and servers must both update, since the network protocol changed.
 - Books were consumed even when PMMO granted nothing (for example when another mod cancelled the XP). They're now kept.
 - On multi-skill books, the skill pick could be sent without finishing the read, skipping the read time. The server now
   checks the read finished, that the book is still in hand, and that the skill is on it.
-- The reading animation now starts immediately instead of waiting for the server.
+- The reading animation now starts immediately, and using a book (even one that's refused) no longer also uses the item
+  in the other hand.
 - On computers set to Turkish, insignias and the ranks and colors with an "i" in their name (iron, diamond, white,
   pink, the light_ colors) showed the wrong texture, because uppercasing turned "i" into "İ".
 - A button in the skill picker could stay pressed after a mouse release outside the window and trigger later.

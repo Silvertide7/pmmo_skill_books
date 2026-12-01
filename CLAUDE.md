@@ -48,7 +48,7 @@ Only `SkillGrantData` touches this NBT: `read` / `writeTo` work on a stack, `fro
 
 ## Use flow
 
-1. `SkillGrantItem.use` asks `SkillGranter.findReadProblem` on both sides and starts a 50-tick bow-style "read".
+1. `SkillGrantItem.use` asks `SkillGranter.findReadProblem` on both sides and starts a 50-tick bow-style "read". A refused use still returns `consume`: the client tries the other hand unless the result consumes the action, so `fail` would go on to use the offhand item.
 2. `SkillGrantItem.finishUsingItem` runs on the server, then on the client when the server says reading finished:
    - one skill → server calls `SkillGranter.grant`.
    - several skills → server records the book in `PendingSkillChoices`; the client opens `SkillGrantScreen` (any number of skills: 4 cards visible plus the top 5px of the next, with a scroll wheel and a draggable scrollbar in the left margin when there are more; the tooltip names 3 and counts the rest past 4). Confirm sends `SB_GrantSkill`, which carries only the picked skill. The server takes the recorded book (it must still be in a hand), checks the skill is on it, grants it, and on success replies with `CB_CloseSkillGrantScreen`. A pick without a finished read is rejected, so the read time can't be skipped.

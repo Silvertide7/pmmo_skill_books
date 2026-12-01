@@ -38,7 +38,8 @@ public class SkillGrantItem extends Item {
         super(new Properties().stacksTo(1).fireResistant());
     }
 
-    // Runs on both sides so the client starts the reading animation without waiting for the server.
+    // Runs on both sides so the animation starts without waiting for the server. A refused use still returns consume:
+    // the client keeps trying the other hand unless the result consumes the action.
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
         ItemStack book = player.getItemInHand(hand);
@@ -47,7 +48,7 @@ public class SkillGrantItem extends Item {
             if (!level.isClientSide()) {
                 GrantMessages.sendError(player, readProblem.get());
             }
-            return InteractionResultHolder.fail(book);
+            return InteractionResultHolder.consume(book);
         }
 
         player.startUsingItem(hand);
