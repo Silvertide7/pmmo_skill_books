@@ -37,6 +37,8 @@ public class SkillGrantScreen extends Screen {
     private static final int HEADING_Y = 15;
     private static final int EFFECT_PREVIEW_Y = 40;
     private static final int VISIBLE_CARD_COUNT = 4;
+    /** How much of the next card shows below the list (about its top quarter), so players can tell the list scrolls. */
+    private static final int PEEK_HEIGHT = 5;
 
     private static final int TEXT_HEADING = 0x000000;
     private static final int TEXT_NORMAL = 0x4F4231;
@@ -180,18 +182,18 @@ public class SkillGrantScreen extends Screen {
 
     private boolean isOverScrollbar(double mouseX, double mouseY) {
         int left = panelLeft() + SCROLLBAR_X;
-        // One pixel of slack on the left only; the pixel to the right is already part of the cards' slack.
+        // One pixel of slack on the left, over the page edge. Cards ignore the mouse while it's over the bar.
         return mouseX >= left - 1 && mouseX < left + SCROLLBAR_WIDTH
                 && mouseY >= scrollbarTop() && mouseY < scrollbarTop() + scrollbarHeight();
     }
 
-    /** The track runs alongside the visible cards. */
+    /** The track runs alongside the visible cards, down to the bottom of the peeking card. */
     private int scrollbarTop() {
         return panelTop() + SkillCard.LIST_Y;
     }
 
     private int scrollbarHeight() {
-        return VISIBLE_CARD_COUNT * (SkillCard.HEIGHT + SkillCard.GAP) - SkillCard.GAP;
+        return VISIBLE_CARD_COUNT * (SkillCard.HEIGHT + SkillCard.GAP) + PEEK_HEIGHT;
     }
 
     /** Shows how much of the list is visible, but never so small it's hard to grab. */
@@ -366,7 +368,10 @@ public class SkillGrantScreen extends Screen {
         }
     }
 
-    /** One skill in the list. Only {@link #VISIBLE_CARD_COUNT} cards show at a time; the rest are scrolled away. */
+    /**
+     * One skill in the list. {@link #VISIBLE_CARD_COUNT} cards show at a time, plus the top of the next one; the rest are
+     * scrolled away.
+     */
     private class SkillCard extends PressableArea {
         private static final int WIDTH = 82;
         private static final int HEIGHT = 18;
@@ -400,12 +405,18 @@ public class SkillGrantScreen extends Screen {
         }
 
         @Override
+        boolean isMouseOver(double mouseX, double mouseY) {
+            return super.isMouseOver(mouseX, mouseY) && !(canScroll() && isOverScrollbar(mouseX, mouseY));
+        }
+
+        @Override
         void activate() {
             selectedCardIndex = index;
         }
 
         void render(GuiGraphics graphics, int mouseX, int mouseY) {
-            if (!isVisible()) {
+            boolean peeking = isPeeking();
+            if (!isVisible() && !peeking) {
                 return;
             }
 
@@ -414,7 +425,7 @@ public class SkillGrantScreen extends Screen {
             if (selectedCardIndex == index) {
                 spriteV = SPRITE_V_SELECTED;
                 textColor = TEXT_PRESSED_OR_SELECTED;
-            } else if (isMouseOver(mouseX, mouseY)) {
+            } else if (!peeking && isMouseOver(mouseX, mouseY)) {
                 spriteV = SPRITE_V_HOVERED;
                 textColor = TEXT_HOVERED;
             } else {
@@ -422,9 +433,15 @@ public class SkillGrantScreen extends Screen {
                 textColor = TEXT_NORMAL;
             }
 
+            if (peeking) {
+                graphics.enableScissor(left(), top(), left() + WIDTH, top() + PEEK_HEIGHT);
+            }
             graphics.blit(TEXTURE, left(), top(), 0, spriteV, WIDTH, HEIGHT);
             drawCenteredText(graphics, GrantMessages.skillName(book.skills().get(index)),
                     left() + WIDTH / 2, top() + HEIGHT / 2, 0.7F, 90, textColor);
+            if (peeking) {
+                graphics.disableScissor();
+            }
         }
 
         private int visibleRow() {
@@ -433,6 +450,11 @@ public class SkillGrantScreen extends Screen {
 
         private boolean isVisible() {
             return visibleRow() >= 0 && visibleRow() < VISIBLE_CARD_COUNT;
+        }
+
+        /** The card just below the list, of which only the top {@link #PEEK_HEIGHT} pixels show. It can't be clicked. */
+        private boolean isPeeking() {
+            return visibleRow() == VISIBLE_CARD_COUNT;
         }
     }
 }
