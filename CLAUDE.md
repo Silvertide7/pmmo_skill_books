@@ -24,7 +24,8 @@ Each Minecraft/loader target lives on its own branch: `1.20.1-Forge` (this one),
 | `client/` | client-only code: `ClientModEvents` (setup), `ClientHooks` (called from common code via `DistExecutor`), `SkillGrantModelProperty` (texture selection) |
 | `network/` | `PacketHandler` channel. `SB_` packets go to the server, `CB_` packets to the client |
 | `events/` | `CommonModEvents` (setup), `custom/SkillGrantEvent` (public API for other mods) |
-| `registry/` | item and creative tab registration |
+| `registry/` | item, creative tab and loot modifier registration |
+| `loot/` | `AddSkillGrantModifier`: global loot modifier `pmmo_skill_books:add_skill_grant` so datapacks can add books to existing loot |
 
 Common code must never touch `client/` or `gui/` classes directly; go through `ClientHooks` with `DistExecutor`, or a dedicated server crashes.
 
@@ -43,7 +44,7 @@ There's one item, `skill_grant`. Every book or insignia variant is the same item
 | `rank` | string | `plain` (default), `iron`, `gold`, `emerald`, `diamond` |
 | `color` | string | a `data/Color` name or `#rrggbb`, default `blue`. Stored in the record as an RGB int; a name's RGB depends on `texture_type` |
 
-Only `SkillGrantData.read` / `writeTo` touch this NBT. `read` parses strings into enums once (with `Locale.ROOT`) and returns empty unless there's at least one skill, a valid application type, and a value > 0. `describeInvalidData` says which check failed. Unknown texture type, rank, or color fall back to the defaults. `writeTo` writes a color's name when it matches a named color, else hex.
+Only `SkillGrantData` touches this NBT: `read` / `writeTo` work on a stack, `fromTag` / `toTag` on the inner compound (used by the loot modifier's codec). `read` parses strings into enums once (with `Locale.ROOT`) and returns empty unless there's at least one skill, a valid application type, and a value > 0. `describeInvalidData` says which check failed. Unknown texture type, rank, or color fall back to the defaults. `writeTo` writes a color's name when it matches a named color, else hex.
 
 ## Use flow
 
@@ -71,7 +72,7 @@ The color isn't in the model. Every model is `layer0` = a greyscale overlay (`sk
 
 `registry/TabRegistry` builds the tab from `DEFAULT_SKILLS`: for each skill, 4 blue XP books (1k/5k/10k/20k) and 4 black level books (1/3/5/10). Item names use `pmmo_skill_books.<rank>.<skill>` (XP books) and `pmmo_skill_books.level.<rank>.<skill>` (level books) lang keys in `lang/en_us.json`, so a new skill needs those 8 keys too. Keep the XP-book keys stable: modpack NBT may reference them.
 
-Modpacks create other variants with `/give` or loot tables and custom NBT. There's no config file.
+Modpacks create other variants with custom NBT: `/give`, crafting recipe results (Forge reads `nbt` on shaped/shapeless results), loot tables (`set_nbt`), or the `add_skill_grant` loot modifier, whose `skill_grant` field is the NBT as plain JSON, validated when the datapack loads. README.txt has examples. There's no config file.
 
 ## Conventions and gotchas
 

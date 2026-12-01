@@ -41,37 +41,43 @@ public record SkillGrantData(String nameKey, List<String> skills, ApplicationTyp
     private static final String NBT_COLOR = "color";
 
     public static Optional<SkillGrantData> read(ItemStack stack) {
-        return getModTag(stack).flatMap(tag -> {
-            List<String> skills = readSkills(tag);
-            ApplicationType applicationType = parseEnum(ApplicationType.class, tag.getString(NBT_APPLICATION_TYPE), null);
-            long applicationValue = tag.getLong(NBT_APPLICATION_VALUE);
-            if (skills.isEmpty() || applicationType == null || applicationValue <= 0) {
-                return Optional.empty();
-            }
+        return getModTag(stack).flatMap(SkillGrantData::fromTag);
+    }
 
-            TextureType textureType = parseEnum(TextureType.class, tag.getString(NBT_TEXTURE_TYPE), TextureType.SKILLBOOK);
-            return Optional.of(new SkillGrantData(
-                    tag.getString(NBT_NAME),
-                    skills,
-                    applicationType,
-                    applicationValue,
-                    tag.getInt(NBT_XP_LEVEL_COST),
-                    textureType,
-                    parseEnum(Rank.class, tag.getString(NBT_RANK), Rank.PLAIN),
-                    parseColor(tag.getString(NBT_COLOR), textureType)));
-        });
+    /** Reads the contents of the "pmmo_skill_books" tag; same rules as {@link #read}. */
+    public static Optional<SkillGrantData> fromTag(CompoundTag tag) {
+        List<String> skills = readSkills(tag);
+        ApplicationType applicationType = parseEnum(ApplicationType.class, tag.getString(NBT_APPLICATION_TYPE), null);
+        long applicationValue = tag.getLong(NBT_APPLICATION_VALUE);
+        if (skills.isEmpty() || applicationType == null || applicationValue <= 0) {
+            return Optional.empty();
+        }
+
+        TextureType textureType = parseEnum(TextureType.class, tag.getString(NBT_TEXTURE_TYPE), TextureType.SKILLBOOK);
+        return Optional.of(new SkillGrantData(
+                tag.getString(NBT_NAME),
+                skills,
+                applicationType,
+                applicationValue,
+                tag.getInt(NBT_XP_LEVEL_COST),
+                textureType,
+                parseEnum(Rank.class, tag.getString(NBT_RANK), Rank.PLAIN),
+                parseColor(tag.getString(NBT_COLOR), textureType)));
     }
 
     /** A message saying why {@link #read} found no valid data on this stack. */
     public static Component describeInvalidData(ItemStack stack) {
-        Optional<CompoundTag> tag = getModTag(stack);
-        if (tag.isEmpty()) {
-            return Component.translatable("pmmo_skill_books.message.no_data_found");
-        }
-        if (readSkills(tag.get()).isEmpty()) {
+        return getModTag(stack)
+                .map(SkillGrantData::describeInvalidTag)
+                .orElse(Component.translatable("pmmo_skill_books.message.no_data_found"));
+    }
+
+    /** A message saying why {@link #fromTag} rejected this tag. */
+    public static Component describeInvalidTag(CompoundTag tag) {
+        if (readSkills(tag).isEmpty()) {
             return Component.translatable("pmmo_skill_books.message.no_skill_specified");
         }
-        String applicationType = tag.get().getString(NBT_APPLICATION_TYPE);
+        String applicationType = tag.getString(NBT_APPLICATION_TYPE);
         if (applicationType.isEmpty()) {
             return Component.translatable("pmmo_skill_books.message.no_application_type");
         }
@@ -82,6 +88,11 @@ public record SkillGrantData(String nameKey, List<String> skills, ApplicationTyp
     }
 
     public void writeTo(ItemStack stack) {
+        stack.getOrCreateTag().put(PMMOSkillBooks.MOD_ID, toTag());
+    }
+
+    /** The contents of the "pmmo_skill_books" tag. */
+    public CompoundTag toTag() {
         ListTag skillsTag = new ListTag();
         skills.forEach(skill -> skillsTag.add(StringTag.valueOf(skill)));
 
@@ -94,7 +105,7 @@ public record SkillGrantData(String nameKey, List<String> skills, ApplicationTyp
         tag.putString(NBT_TEXTURE_TYPE, lowercaseName(textureType));
         tag.putString(NBT_RANK, lowercaseName(rank));
         tag.putString(NBT_COLOR, Color.byRgb(color, textureType).map(SkillGrantData::lowercaseName).orElse(String.format("#%06x", color)));
-        stack.getOrCreateTag().put(PMMOSkillBooks.MOD_ID, tag);
+        return tag;
     }
 
     /** True when the player picks which of several skills to improve. */
