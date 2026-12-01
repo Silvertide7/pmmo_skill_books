@@ -25,9 +25,10 @@ import java.util.Optional;
  * @param applicationType  how the skill changes
  * @param applicationValue how much it changes: XP, levels, or the level to set
  * @param xpLevelCost      vanilla XP levels paid when used; 0 or less is free
+ * @param color            RGB, stored as a {@link Color} name or "#rrggbb"
  */
 public record SkillGrantData(String nameKey, List<String> skills, ApplicationType applicationType, long applicationValue,
-                             int xpLevelCost, TextureType textureType, Rank rank, Color color) {
+                             int xpLevelCost, TextureType textureType, Rank rank, int color) {
 
     // NBT keys. These are part of the modpack-facing format, so never rename them.
     private static final String NBT_NAME = "name";
@@ -56,7 +57,7 @@ public record SkillGrantData(String nameKey, List<String> skills, ApplicationTyp
                     tag.getInt(NBT_XP_LEVEL_COST),
                     parseEnum(TextureType.class, tag.getString(NBT_TEXTURE_TYPE), TextureType.SKILLBOOK),
                     parseEnum(Rank.class, tag.getString(NBT_RANK), Rank.PLAIN),
-                    parseEnum(Color.class, tag.getString(NBT_COLOR), Color.BLUE)));
+                    parseColor(tag.getString(NBT_COLOR))));
         });
     }
 
@@ -91,7 +92,7 @@ public record SkillGrantData(String nameKey, List<String> skills, ApplicationTyp
         tag.putInt(NBT_XP_LEVEL_COST, xpLevelCost);
         tag.putString(NBT_TEXTURE_TYPE, lowercaseName(textureType));
         tag.putString(NBT_RANK, lowercaseName(rank));
-        tag.putString(NBT_COLOR, lowercaseName(color));
+        tag.putString(NBT_COLOR, Color.byRgb(color).map(SkillGrantData::lowercaseName).orElse(String.format("#%06x", color)));
         stack.getOrCreateTag().put(PMMOSkillBooks.MOD_ID, tag);
     }
 
@@ -134,6 +135,18 @@ public record SkillGrantData(String nameKey, List<String> skills, ApplicationTyp
         } catch (IllegalArgumentException unknownValue) {
             return fallback;
         }
+    }
+
+    /** A {@link Color} name or "#rrggbb". Anything else is blue. */
+    private static int parseColor(String value) {
+        if (value.startsWith("#") && value.length() == 7) {
+            try {
+                return Integer.parseInt(value.substring(1), 16);
+            } catch (NumberFormatException notHex) {
+                return Color.BLUE.rgb();
+            }
+        }
+        return parseEnum(Color.class, value, Color.BLUE).rgb();
     }
 
     private static String lowercaseName(Enum<?> value) {

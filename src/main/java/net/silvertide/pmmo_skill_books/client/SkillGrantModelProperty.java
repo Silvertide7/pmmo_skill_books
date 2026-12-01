@@ -14,7 +14,10 @@ import java.util.Set;
 /**
  * Picks the skill grant item's texture. Item models can't read NBT, so this turns the texture type, color and rank
  * into one number, and the overrides in models/item/skill_grant.json map each number to a model:
- * <pre>(insignia ? 100 : 0) + color (1-13) + rank (plain 0, iron 20, gold 40, emerald 60, diamond 80)</pre>
+ * <pre>books:     color (1-13) + rank
+ * insignias: 100 + rank</pre>
+ * where rank is plain 0, iron 20, gold 40, emerald 60, diamond 80. Insignias are a base plus an overlay tinted with the
+ * item's color (see {@link ClientModEvents#onRegisterItemColors}), so the color isn't part of their number.
  * Minecraft uses the last override whose number is at or below this value, so the JSON overrides must stay sorted.
  */
 public final class SkillGrantModelProperty {
@@ -24,27 +27,20 @@ public final class SkillGrantModelProperty {
     private static final float NO_DATA = 0;
     private static final int INSIGNIA_OFFSET = 100;
 
-    // The combinations that have art. Others are mapped onto ones that do, because Minecraft would otherwise show
-    // whichever override has the next lower number, so a red book would render green.
+    // The pre-colored book art. Other colors (including hex colors without a name) become blue, because Minecraft
+    // would otherwise show whichever override has the next lower number, so a red book would render green.
     private static final Set<Color> SKILL_BOOK_COLORS = EnumSet.of(Color.GREEN, Color.BLUE, Color.BLACK, Color.PURPLE);
-    private static final Set<Color> RANKED_INSIGNIA_COLORS = EnumSet.of(Color.TEAL, Color.WHITE, Color.RED, Color.PURPLE);
 
     private SkillGrantModelProperty() {}
 
     public static float getValue(ItemStack stack) {
         return SkillGrantData.read(stack).map(data -> {
-            boolean isInsignia = data.textureType() == TextureType.INSIGNIA;
-            Color color = data.color();
-            Rank rank = data.rank();
-
-            if (!isInsignia && !SKILL_BOOK_COLORS.contains(color)) {
-                color = Color.BLUE;
-            }
-            if (isInsignia && rank != Rank.PLAIN && !RANKED_INSIGNIA_COLORS.contains(color)) {
-                rank = Rank.PLAIN;
+            if (data.textureType() == TextureType.INSIGNIA) {
+                return (float) (INSIGNIA_OFFSET + rankOffset(data.rank()));
             }
 
-            return (float) ((isInsignia ? INSIGNIA_OFFSET : 0) + colorOffset(color) + rankOffset(rank));
+            Color color = Color.byRgb(data.color()).filter(SKILL_BOOK_COLORS::contains).orElse(Color.BLUE);
+            return (float) (colorOffset(color) + rankOffset(data.rank()));
         }).orElse(NO_DATA);
     }
 

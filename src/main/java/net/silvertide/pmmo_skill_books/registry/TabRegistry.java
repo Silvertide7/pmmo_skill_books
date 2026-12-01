@@ -67,7 +67,7 @@ public final class TabRegistry {
                 : "pmmo_skill_books." + rankName + "." + skill;
 
         ItemStack book = new ItemStack(ItemRegistry.SKILL_GRANT.get());
-        new SkillGrantData(nameKey, List.of(skill), applicationType, value, FREE, TextureType.SKILLBOOK, rank, color).writeTo(book);
+        new SkillGrantData(nameKey, List.of(skill), applicationType, value, FREE, TextureType.SKILLBOOK, rank, color.rgb()).writeTo(book);
         output.accept(book);
     }
 }

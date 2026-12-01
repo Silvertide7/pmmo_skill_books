@@ -29,38 +29,10 @@
     { "predicate": { "pmmo_skill_books:configuration": 90 }, "model": "pmmo_skill_books:item/skill_book_black_diamond" },
     { "predicate": { "pmmo_skill_books:configuration": 92 }, "model": "pmmo_skill_books:item/skill_book_purple_diamond" },
 
-    { "predicate": { "pmmo_skill_books:configuration": 101 }, "model": "pmmo_skill_books:item/insignia_teal" },
-    { "predicate": { "pmmo_skill_books:configuration": 102 }, "model": "pmmo_skill_books:item/insignia_orange" },
-    { "predicate": { "pmmo_skill_books:configuration": 103 }, "model": "pmmo_skill_books:item/insignia_light_purple" },
-    { "predicate": { "pmmo_skill_books:configuration": 104 }, "model": "pmmo_skill_books:item/insignia_white" },
-    { "predicate": { "pmmo_skill_books:configuration": 105 }, "model": "pmmo_skill_books:item/insignia_green" },
-    { "predicate": { "pmmo_skill_books:configuration": 106 }, "model": "pmmo_skill_books:item/insignia_red" },
-    { "predicate": { "pmmo_skill_books:configuration": 107 }, "model": "pmmo_skill_books:item/insignia_blue" },
-    { "predicate": { "pmmo_skill_books:configuration": 108 }, "model": "pmmo_skill_books:item/insignia_yellow" },
-    { "predicate": { "pmmo_skill_books:configuration": 109 }, "model": "pmmo_skill_books:item/insignia_light_green" },
-    { "predicate": { "pmmo_skill_books:configuration": 110 }, "model": "pmmo_skill_books:item/insignia_black" },
-    { "predicate": { "pmmo_skill_books:configuration": 111 }, "model": "pmmo_skill_books:item/insignia_pink" },
-    { "predicate": { "pmmo_skill_books:configuration": 112 }, "model": "pmmo_skill_books:item/insignia_purple" },
-    { "predicate": { "pmmo_skill_books:configuration": 113 }, "model": "pmmo_skill_books:item/insignia_light_blue" },
-
-    { "predicate": { "pmmo_skill_books:configuration": 121 }, "model": "pmmo_skill_books:item/insignia_teal_iron" },
-    { "predicate": { "pmmo_skill_books:configuration": 124 }, "model": "pmmo_skill_books:item/insignia_white_iron" },
-    { "predicate": { "pmmo_skill_books:configuration": 126 }, "model": "pmmo_skill_books:item/insignia_red_iron" },
-    { "predicate": { "pmmo_skill_books:configuration": 132 }, "model": "pmmo_skill_books:item/insignia_purple_iron" },
-
-    { "predicate": { "pmmo_skill_books:configuration": 141 }, "model": "pmmo_skill_books:item/insignia_teal_gold" },
-    { "predicate": { "pmmo_skill_books:configuration": 144 }, "model": "pmmo_skill_books:item/insignia_white_gold" },
-    { "predicate": { "pmmo_skill_books:configuration": 146 }, "model": "pmmo_skill_books:item/insignia_red_gold" },
-    { "predicate": { "pmmo_skill_books:configuration": 152 }, "model": "pmmo_skill_books:item/insignia_purple_gold" },
-
-    { "predicate": { "pmmo_skill_books:configuration": 161 }, "model": "pmmo_skill_books:item/insignia_teal_emerald" },
-    { "predicate": { "pmmo_skill_books:configuration": 164 }, "model": "pmmo_skill_books:item/insignia_white_emerald" },
-    { "predicate": { "pmmo_skill_books:configuration": 166 }, "model": "pmmo_skill_books:item/insignia_red_emerald" },
-    { "predicate": { "pmmo_skill_books:configuration": 172 }, "model": "pmmo_skill_books:item/insignia_purple_emerald" },
-
-    { "predicate": { "pmmo_skill_books:configuration": 181 }, "model": "pmmo_skill_books:item/insignia_teal_diamond" },
-    { "predicate": { "pmmo_skill_books:configuration": 184 }, "model": "pmmo_skill_books:item/insignia_white_diamond" },
-    { "predicate": { "pmmo_skill_books:configuration": 186 }, "model": "pmmo_skill_books:item/insignia_red_diamond" },
-    { "predicate": { "pmmo_skill_books:configuration": 192 }, "model": "pmmo_skill_books:item/insignia_purple_diamond" }
+    { "predicate": { "pmmo_skill_books:configuration": 100 }, "model": "pmmo_skill_books:item/insignia_plain" },
+    { "predicate": { "pmmo_skill_books:configuration": 120 }, "model": "pmmo_skill_books:item/insignia_iron" },
+    { "predicate": { "pmmo_skill_books:configuration": 140 }, "model": "pmmo_skill_books:item/insignia_gold" },
+    { "predicate": { "pmmo_skill_books:configuration": 160 }, "model": "pmmo_skill_books:item/insignia_emerald" },
+    { "predicate": { "pmmo_skill_books:configuration": 180 }, "model": "pmmo_skill_books:item/insignia_diamond" }
   ]
 }
