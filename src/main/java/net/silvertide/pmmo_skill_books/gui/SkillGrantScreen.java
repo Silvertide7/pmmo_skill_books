@@ -36,7 +36,6 @@ public class SkillGrantScreen extends Screen {
     private static final int TEXT_PRESSED_OR_SELECTED = 0xFCF5E5;
     private static final int TEXT_DISABLED = 0x6A6969;
 
-    // ponytail: drawn with fill() in the panel's colors; use a sprite if it should match the art more closely.
     private static final int SCROLLBAR_X = 14;
     private static final int SCROLLBAR_WIDTH = 2;
     private static final int SCROLLBAR_MIN_THUMB_HEIGHT = 8;

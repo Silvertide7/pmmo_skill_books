@@ -44,6 +44,7 @@ old art. Clients and servers must both update, since the network protocol change
 - Unknown colors showed the wrong texture; they now fall back to blue like everything else.
 - A skill book and an insignia with otherwise identical data were treated as the same item data.
 - The skill picker hid any rendering error by silently closing itself.
+- The "not enough levels" message now says "1 level" instead of "1 levels".
 - Removed the reliance on PMMO's internal networking classes.
 
 ### For mod developers (breaking)

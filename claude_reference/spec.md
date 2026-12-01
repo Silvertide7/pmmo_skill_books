@@ -183,7 +183,7 @@ books (1 plain, 3 gold, 5 emerald, 10 diamond), free. XP books named by `pmmo_sk
 - Common code never touches client classes directly (client hooks only; dedicated server must not crash).
 - Self-commenting names; small focused classes; no dead code, commented-out code, or unused utilities; no
   swallowed exceptions; no reliance on another mod's internal networking.
-- Deliberate shortcuts marked `ponytail:` with the limit and upgrade path.
+- Comments only where the code alone would look wrong or confusing; no `ponytail:` comments.
 - Per-frame paths (model property, tint) stay cheap.
 
 ---

@@ -131,7 +131,6 @@ public final class SkillGranter {
         return snapshot;
     }
 
-    // ponytail: APIUtils has no max level getter, so this mirrors PMMO's own getLevel cap. Recheck after a PMMO bump.
     private static long getMaxLevel(String skill) {
         return Config.skills().get(skill).getMaxLevel();
     }

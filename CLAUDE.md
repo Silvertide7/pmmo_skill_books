@@ -81,4 +81,4 @@ Modpacks create other variants with the component: `/give` (`skill_grant[pmmo_sk
 - All player-facing text goes through `GrantMessages` or a `Component.translatable` with a key in `en_us.json`. Send skill names as components (`GrantMessages.skillName`, PMMO's `pmmo.<skill>` keys), never as server-resolved strings, so they translate on the client.
 - `SB_GrantSkill`'s "no item in hand" message uses the singular `pmmo_skill_book.network.no_item_in_hand` key; it matches `en_us.json`.
 - `SkillGrantEvent` is public API for other mods: changing its getters is a breaking change.
-- Mark deliberate shortcuts with a `ponytail:` comment that names the limit and the upgrade path.
+- Keep comments to the minimum: only where the code alone would look wrong or confusing (a workaround, a compatibility rule, a non-obvious why). No comments that restate a name or signature, and no `ponytail:` comments.
