@@ -9,71 +9,61 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.silvertide.pmmo_skill_books.PMMOSkillBooks;
-import net.silvertide.pmmo_skill_books.items.components.SkillGrantData;
-import net.silvertide.pmmo_skill_books.utils.DataComponentUtil;
-import net.silvertide.pmmo_skill_books.utils.GUIUtil;
+import net.silvertide.pmmo_skill_books.data.ApplicationType;
+import net.silvertide.pmmo_skill_books.data.Color;
+import net.silvertide.pmmo_skill_books.data.EnumNames;
+import net.silvertide.pmmo_skill_books.data.Rank;
+import net.silvertide.pmmo_skill_books.data.SkillGrantData;
+import net.silvertide.pmmo_skill_books.data.TextureType;
 
 import java.util.List;
 
-public class TabRegistry {
-    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, PMMOSkillBooks.MOD_ID);
-    public static void register(IEventBus eventBus) { CREATIVE_MODE_TABS.register(eventBus); }
+public final class TabRegistry {
+    private static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, PMMOSkillBooks.MOD_ID);
 
-    public static final String[] PMMO_SKILLS = new String[] {
-            "magic",
-            "slayer",
-            "fishing",
-            "combat",
-            "alchemy",
-            "mining",
-            "engineering",
-            "endurance",
-            "building",
-            "smithing",
-            "swimming",
-            "woodcutting",
-            "gunslinging",
-            "crafting",
-            "excavation",
-            "farming",
-            "flying",
-            "cooking",
-            "agility",
-            "sailing",
-            "hunter",
-            "archery",
-            "taming"
-    };
+    private static final int FREE = 0;
 
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MOD_TAB = CREATIVE_MODE_TABS.register("skill_book_tab",
+    // Each skill needs lang keys pmmo_skill_books.<rank>.<skill> and pmmo_skill_books.level.<rank>.<skill>.
+    private static final List<String> DEFAULT_SKILLS = List.of(
+            "magic", "slayer", "fishing", "combat", "alchemy", "mining", "engineering", "endurance",
+            "building", "smithing", "swimming", "woodcutting", "gunslinging", "crafting", "excavation", "farming",
+            "flying", "cooking", "agility", "sailing", "hunter", "archery", "taming");
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SKILL_BOOKS_TAB = CREATIVE_MODE_TABS.register("skill_book_tab",
             () -> CreativeModeTab.builder()
-                    .icon(TabRegistry::getIcon)
+                    .icon(() -> new ItemStack(ItemRegistry.SKILL_GRANT.get()))
                     .title(Component.translatable("creative_tab.skill_books"))
-                    .displayItems((displayParameters, output) -> {
+                    .displayItems((parameters, output) -> {
+                        for (String skill : DEFAULT_SKILLS) {
+                            addBook(output, skill, ApplicationType.XP, 1000, Rank.PLAIN, Color.BLUE);
+                            addBook(output, skill, ApplicationType.XP, 5000, Rank.GOLD, Color.BLUE);
+                            addBook(output, skill, ApplicationType.XP, 10000, Rank.EMERALD, Color.BLUE);
+                            addBook(output, skill, ApplicationType.XP, 20000, Rank.DIAMOND, Color.BLUE);
 
-                        for(String skill : PMMO_SKILLS) {
-                            List<String> skillList = List.of(skill);
-                            addSkillGrantItem(output, "pmmo_skill_books.plain." + skill, skillList, "xp", 1000L, -1, "plain", "blue");
-                            addSkillGrantItem(output, "pmmo_skill_books.gold." + skill, skillList, "xp", 5000L, -1, "gold", "blue");
-                            addSkillGrantItem(output, "pmmo_skill_books.emerald." + skill, skillList, "xp", 10000L, -1, "emerald", "blue");
-                            addSkillGrantItem(output, "pmmo_skill_books.diamond." + skill, skillList, "xp", 20000L, -1, "diamond", "blue");
-
-                            addSkillGrantItem(output, "pmmo_skill_books.plain." + skill, skillList, "level", 1L, -1, "plain", "black");
-                            addSkillGrantItem(output, "pmmo_skill_books.gold." + skill, skillList, "level", 3L, -1, "gold", "black");
-                            addSkillGrantItem(output, "pmmo_skill_books.emerald." + skill, skillList, "level", 5L, -1, "emerald", "black");
-                            addSkillGrantItem(output, "pmmo_skill_books.diamond." + skill, skillList, "level", 10L, -1, "diamond", "black");
+                            addBook(output, skill, ApplicationType.LEVEL, 1, Rank.PLAIN, Color.BLACK);
+                            addBook(output, skill, ApplicationType.LEVEL, 3, Rank.GOLD, Color.BLACK);
+                            addBook(output, skill, ApplicationType.LEVEL, 5, Rank.EMERALD, Color.BLACK);
+                            addBook(output, skill, ApplicationType.LEVEL, 10, Rank.DIAMOND, Color.BLACK);
                         }
                     })
                     .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
                     .build());
 
-    private static ItemStack getIcon() {
-        return new ItemStack(ItemRegistry.SKILL_GRANT.get());
+    private TabRegistry() {}
+
+    public static void register(IEventBus modEventBus) {
+        CREATIVE_MODE_TABS.register(modEventBus);
     }
 
-    private static void addSkillGrantItem(CreativeModeTab.Output output, String name, List<String> skills, String applicationType, Long value, int experienceCost, String rank, String color) {
-        ItemStack skillGrant = new ItemStack(ItemRegistry.SKILL_GRANT.get());
-        DataComponentUtil.addSkillGrantData(skillGrant, name, skills, applicationType, value,  experienceCost, "skillbook", rank, color);
-        output.accept(skillGrant);
+    private static void addBook(CreativeModeTab.Output output, String skill, ApplicationType applicationType, long value, Rank rank, Color color) {
+        String rankName = EnumNames.write(rank);
+        String nameKey = applicationType == ApplicationType.LEVEL
+                ? "pmmo_skill_books.level." + rankName + "." + skill
+                : "pmmo_skill_books." + rankName + "." + skill;
+
+        ItemStack book = new ItemStack(ItemRegistry.SKILL_GRANT.get());
+        new SkillGrantData(nameKey, List.of(skill), EnumNames.write(applicationType), value, FREE,
+                TextureType.SKILLBOOK, rank, color.rgb(TextureType.SKILLBOOK)).writeTo(book);
+        output.accept(book);
     }
 }

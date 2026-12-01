@@ -1,28 +1,24 @@
 package net.silvertide.pmmo_skill_books.network.client_packets;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.network.FriendlyByteBuf;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.silvertide.pmmo_skill_books.PMMOSkillBooks;
-import net.silvertide.pmmo_skill_books.gui.SkillGrantScreen;
+import net.silvertide.pmmo_skill_books.client.ClientHooks;
 import org.jetbrains.annotations.NotNull;
 
 public record CB_CloseSkillGrantScreen() implements CustomPacketPayload {
     public static final CB_CloseSkillGrantScreen INSTANCE = new CB_CloseSkillGrantScreen();
-    public static final Type<CB_CloseSkillGrantScreen> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(PMMOSkillBooks.MOD_ID, "cb_skill_grant_screen"));
-    public static final StreamCodec<FriendlyByteBuf, CB_CloseSkillGrantScreen> STREAM_CODEC = StreamCodec.unit(INSTANCE);
+    public static final Type<CB_CloseSkillGrantScreen> TYPE = new Type<>(PMMOSkillBooks.id("cb_close_skill_grant_screen"));
+    public static final StreamCodec<ByteBuf, CB_CloseSkillGrantScreen> STREAM_CODEC = StreamCodec.unit(INSTANCE);
 
-    public static void handle(CB_CloseSkillGrantScreen packet, IPayloadContext ctx) {
-        ctx.enqueueWork(() -> {
-            Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.screen instanceof SkillGrantScreen skillGrantScreen) {
-                skillGrantScreen.onClose();
-            }
-        });
+    public static void handle(CB_CloseSkillGrantScreen packet, IPayloadContext context) {
+        ClientHooks.closeSkillGrantScreen();
     }
+
     @Override
-    public @NotNull Type<CB_CloseSkillGrantScreen> type() { return TYPE; }
+    public @NotNull Type<CB_CloseSkillGrantScreen> type() {
+        return TYPE;
+    }
 }

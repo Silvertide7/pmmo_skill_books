@@ -7,29 +7,30 @@
   "pmmo_skill_books.message.no_application_type": "No application type [level, xp, set].",
   "pmmo_skill_books.message.wrong_application_type": "Application type must be level, xp, or set.",
   "pmmo_skill_books.message.no_data_found": "No skill data found.",
-  "pmmo_skill_books.message.max_level": "Skill is at max level.",
-  "pmmo_skill_books.message.not_enough_experience": "This costs %1$s levels to use.",
+  "pmmo_skill_books.message.not_enough_experience": "This costs %1$s level to use.",
+  "pmmo_skill_books.message.not_enough_experience_plural": "This costs %1$s levels to use.",
   "pmmo_skill_books.message.use_book_error": "Something went wrong.",
+  "pmmo_skill_books.message.no_effect": "This would have no effect.",
+  "pmmo_skill_books.message.max_level": "That skill is already at max level.",
+  "pmmo_skill_books.message.grant_cancelled": "Something prevented you from using this.",
+  "pmmo_skill_books.message.skill_choice": "[%1$s, or %2$s]",
+  "pmmo_skill_books.message.skill_choice_more": "[%1$s, or %2$s more]",
 
   "pmmo_skill_books.screen.grant_skill.choose_skill": "Choose a Skill",
   "pmmo_skill_books.screen.grant_skill.grant_effect": "Effect",
   "pmmo_skill_books.screen.grant_skill.confirm": "Confirm",
   "pmmo_skill_books.screen.grant_skill.close": "Close",
+  "pmmo_skill_books.screen.grant_skill.skill_placeholder": "Skill",
 
   "pmmo_skill_books.message.level_effect": "+%1$s %2$s Level",
   "pmmo_skill_books.message.levels_effect": "+%1$s %2$s Levels",
   "pmmo_skill_books.message.experience_effect": "+%1$s %2$s XP",
   "pmmo_skill_books.message.set_effect": "Set %2$s to level %1$s",
-  "pmmo_skill_books.message.wrong_effect": "Invalid application type, must be level or xp.",
 
   "pmmo_skill_books.hovertext.experience_cost": "Costs %1$s XP Level",
   "pmmo_skill_books.hovertext.experience_cost_plural": "Costs %1$s XP Levels",
 
-  "pmmo_skill_book.network.no_skill": "No skill sent in book.",
-  "pmmo_skill_book.network.no_type": "Bad application type. [xp, level, set]",
-  "pmmo_skill_book.network.no_value": "Value must be greater than 0.",
   "pmmo_skill_book.network.no_item_in_hand": "Couldn't find item in hand.",
-  "pmmo_skill_book.network.wrong_grant_item": "Item in hand doesn't match skill, type, and/or value.",
 
   "pmmo_skill_books.plain.magic": "Magic Skill Book",
   "pmmo_skill_books.plain.slayer": "Slayer Skill Book",
@@ -125,5 +126,167 @@
   "pmmo_skill_books.diamond.sailing": "Diamond Sailing Skill Book",
   "pmmo_skill_books.diamond.hunter": "Diamond Hunter Skill Book",
   "pmmo_skill_books.diamond.archery": "Diamond Archery Skill Book",
-  "pmmo_skill_books.diamond.taming": "Diamond Taming Skill Book"
+  "pmmo_skill_books.diamond.taming": "Diamond Taming Skill Book",
+
+  "pmmo_skill_books.level.plain.magic": "Magic Level Book",
+  "pmmo_skill_books.level.plain.slayer": "Slayer Level Book",
+  "pmmo_skill_books.level.plain.fishing": "Fishing Level Book",
+  "pmmo_skill_books.level.plain.combat": "Combat Level Book",
+  "pmmo_skill_books.level.plain.alchemy": "Alchemy Level Book",
+  "pmmo_skill_books.level.plain.mining": "Mining Level Book",
+  "pmmo_skill_books.level.plain.engineering": "Engineering Level Book",
+  "pmmo_skill_books.level.plain.endurance": "Endurance Level Book",
+  "pmmo_skill_books.level.plain.building": "Building Level Book",
+  "pmmo_skill_books.level.plain.smithing": "Smithing Level Book",
+  "pmmo_skill_books.level.plain.swimming": "Swimming Level Book",
+  "pmmo_skill_books.level.plain.woodcutting": "Woodcutting Level Book",
+  "pmmo_skill_books.level.plain.gunslinging": "Gunslinging Level Book",
+  "pmmo_skill_books.level.plain.crafting": "Crafting Level Book",
+  "pmmo_skill_books.level.plain.excavation": "Excavation Level Book",
+  "pmmo_skill_books.level.plain.farming": "Farming Level Book",
+  "pmmo_skill_books.level.plain.flying": "Flying Level Book",
+  "pmmo_skill_books.level.plain.cooking": "Cooking Level Book",
+  "pmmo_skill_books.level.plain.agility": "Agility Level Book",
+  "pmmo_skill_books.level.plain.sailing": "Sailing Level Book",
+  "pmmo_skill_books.level.plain.hunter": "Hunter Level Book",
+  "pmmo_skill_books.level.plain.archery": "Archery Level Book",
+  "pmmo_skill_books.level.plain.taming": "Taming Level Book",
+
+  "pmmo_skill_books.level.gold.magic": "Golden Magic Level Book",
+
+  "pmmo_skill_books.level.gold.slayer": "Golden Slayer Level Book",
+
+  "pmmo_skill_books.level.gold.fishing": "Golden Fishing Level Book",
+
+  "pmmo_skill_books.level.gold.combat": "Golden Combat Level Book",
+
+  "pmmo_skill_books.level.gold.alchemy": "Golden Alchemy Level Book",
+
+  "pmmo_skill_books.level.gold.mining": "Golden Mining Level Book",
+
+  "pmmo_skill_books.level.gold.engineering": "Golden Engineering Level Book",
+
+  "pmmo_skill_books.level.gold.endurance": "Golden Endurance Level Book",
+
+  "pmmo_skill_books.level.gold.building": "Golden Building Level Book",
+
+  "pmmo_skill_books.level.gold.smithing": "Golden Smithing Level Book",
+
+  "pmmo_skill_books.level.gold.swimming": "Golden Swimming Level Book",
+
+  "pmmo_skill_books.level.gold.woodcutting": "Golden Woodcutting Level Book",
+
+  "pmmo_skill_books.level.gold.gunslinging": "Golden Gunslinging Level Book",
+
+  "pmmo_skill_books.level.gold.crafting": "Golden Crafting Level Book",
+
+  "pmmo_skill_books.level.gold.excavation": "Golden Excavation Level Book",
+
+  "pmmo_skill_books.level.gold.farming": "Golden Farming Level Book",
+
+  "pmmo_skill_books.level.gold.flying": "Golden Flying Level Book",
+
+  "pmmo_skill_books.level.gold.cooking": "Golden Cooking Level Book",
+
+  "pmmo_skill_books.level.gold.agility": "Golden Agility Level Book",
+
+  "pmmo_skill_books.level.gold.sailing": "Golden Sailing Level Book",
+
+  "pmmo_skill_books.level.gold.hunter": "Golden Hunter Level Book",
+
+  "pmmo_skill_books.level.gold.archery": "Golden Archery Level Book",
+
+  "pmmo_skill_books.level.gold.taming": "Golden Taming Level Book",
+
+  "pmmo_skill_books.level.emerald.magic": "Emerald Magic Level Book",
+
+  "pmmo_skill_books.level.emerald.slayer": "Emerald Slayer Level Book",
+
+  "pmmo_skill_books.level.emerald.fishing": "Emerald Fishing Level Book",
+
+  "pmmo_skill_books.level.emerald.combat": "Emerald Combat Level Book",
+
+  "pmmo_skill_books.level.emerald.alchemy": "Emerald Alchemy Level Book",
+
+  "pmmo_skill_books.level.emerald.mining": "Emerald Mining Level Book",
+
+  "pmmo_skill_books.level.emerald.engineering": "Emerald Engineering Level Book",
+
+  "pmmo_skill_books.level.emerald.endurance": "Emerald Endurance Level Book",
+
+  "pmmo_skill_books.level.emerald.building": "Emerald Building Level Book",
+
+  "pmmo_skill_books.level.emerald.smithing": "Emerald Smithing Level Book",
+
+  "pmmo_skill_books.level.emerald.swimming": "Emerald Swimming Level Book",
+
+  "pmmo_skill_books.level.emerald.woodcutting": "Emerald Woodcutting Level Book",
+
+  "pmmo_skill_books.level.emerald.gunslinging": "Emerald Gunslinging Level Book",
+
+  "pmmo_skill_books.level.emerald.crafting": "Emerald Crafting Level Book",
+
+  "pmmo_skill_books.level.emerald.excavation": "Emerald Excavation Level Book",
+
+  "pmmo_skill_books.level.emerald.farming": "Emerald Farming Level Book",
+
+  "pmmo_skill_books.level.emerald.flying": "Emerald Flying Level Book",
+
+  "pmmo_skill_books.level.emerald.cooking": "Emerald Cooking Level Book",
+
+  "pmmo_skill_books.level.emerald.agility": "Emerald Agility Level Book",
+
+  "pmmo_skill_books.level.emerald.sailing": "Emerald Sailing Level Book",
+
+  "pmmo_skill_books.level.emerald.hunter": "Emerald Hunter Level Book",
+
+  "pmmo_skill_books.level.emerald.archery": "Emerald Archery Level Book",
+
+  "pmmo_skill_books.level.emerald.taming": "Emerald Taming Level Book",
+
+  "pmmo_skill_books.level.diamond.magic": "Diamond Magic Level Book",
+
+  "pmmo_skill_books.level.diamond.slayer": "Diamond Slayer Level Book",
+
+  "pmmo_skill_books.level.diamond.fishing": "Diamond Fishing Level Book",
+
+  "pmmo_skill_books.level.diamond.combat": "Diamond Combat Level Book",
+
+  "pmmo_skill_books.level.diamond.alchemy": "Diamond Alchemy Level Book",
+
+  "pmmo_skill_books.level.diamond.mining": "Diamond Mining Level Book",
+
+  "pmmo_skill_books.level.diamond.engineering": "Diamond Engineering Level Book",
+
+  "pmmo_skill_books.level.diamond.endurance": "Diamond Endurance Level Book",
+
+  "pmmo_skill_books.level.diamond.building": "Diamond Building Level Book",
+
+  "pmmo_skill_books.level.diamond.smithing": "Diamond Smithing Level Book",
+
+  "pmmo_skill_books.level.diamond.swimming": "Diamond Swimming Level Book",
+
+  "pmmo_skill_books.level.diamond.woodcutting": "Diamond Woodcutting Level Book",
+
+  "pmmo_skill_books.level.diamond.gunslinging": "Diamond Gunslinging Level Book",
+
+  "pmmo_skill_books.level.diamond.crafting": "Diamond Crafting Level Book",
+
+  "pmmo_skill_books.level.diamond.excavation": "Diamond Excavation Level Book",
+
+  "pmmo_skill_books.level.diamond.farming": "Diamond Farming Level Book",
+
+  "pmmo_skill_books.level.diamond.flying": "Diamond Flying Level Book",
+
+  "pmmo_skill_books.level.diamond.cooking": "Diamond Cooking Level Book",
+
+  "pmmo_skill_books.level.diamond.agility": "Diamond Agility Level Book",
+
+  "pmmo_skill_books.level.diamond.sailing": "Diamond Sailing Level Book",
+
+  "pmmo_skill_books.level.diamond.hunter": "Diamond Hunter Level Book",
+
+  "pmmo_skill_books.level.diamond.archery": "Diamond Archery Level Book",
+
+  "pmmo_skill_books.level.diamond.taming": "Diamond Taming Level Book"
 }
