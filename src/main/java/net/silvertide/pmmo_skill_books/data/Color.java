@@ -5,23 +5,26 @@ import java.util.Optional;
 
 /**
  * Named colors for a skill grant's texture. In NBT the color is either one of these names (lowercase) or a hex
- * color like "#3d90fb". Tinted textures use the RGB value directly; pre-colored art needs one of these names,
- * see {@code SkillGrantModelProperty}.
+ * color like "#3d90fb". Each name's hex is a least-squares fit of the tinted overlay to the pre-colored art these
+ * names used to select, so old NBT looks as close as a single tint can get.
+ * <p>
+ * Tinted textures use the RGB value directly; pre-colored art needs one of these names, see
+ * {@code SkillGrantModelProperty}.
  */
 public enum Color {
-    TEAL(0x66B2A5),
-    ORANGE(0xF98E5A),
-    LIGHT_PURPLE(0xDFBBFC),
-    WHITE(0xE5E5E5),
-    GREEN(0x53B761),
-    RED(0xB0372E),
-    BLUE(0x3D90FB),
-    YELLOW(0xFBF498),
-    LIGHT_GREEN(0x91F9A0),
-    BLACK(0x2F2E2E),
-    PINK(0xF79DF5),
-    PURPLE(0xA083C9),
-    LIGHT_BLUE(0x6ABFF5);
+    TEAL(0x56AE99),
+    ORANGE(0xFF8A4B),
+    LIGHT_PURPLE(0xE7B6FF),
+    WHITE(0xE0E0E0),
+    GREEN(0x41B151),
+    RED(0xA52633),
+    BLUE(0x2890FF),
+    YELLOW(0xFFFF86),
+    LIGHT_GREEN(0x80FF94),
+    BLACK(0x272626),
+    PINK(0xFF87FF),
+    PURPLE(0xA07CCD),
+    LIGHT_BLUE(0x5EC0FF);
 
     private final int rgb;
 
