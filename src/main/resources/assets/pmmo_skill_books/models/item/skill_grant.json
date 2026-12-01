@@ -1,34 +1,15 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "pmmo_skill_books:item/skill_book_blue"
+    "layer0": "pmmo_skill_books:item/skill_book_overlay",
+    "layer1": "pmmo_skill_books:item/skill_book_plain"
   },
   "overrides": [
-    { "predicate": { "pmmo_skill_books:configuration": 5 }, "model": "pmmo_skill_books:item/skill_book_green" },
-    { "predicate": { "pmmo_skill_books:configuration": 7 }, "model": "pmmo_skill_books:item/skill_book_blue" },
-    { "predicate": { "pmmo_skill_books:configuration": 10 }, "model": "pmmo_skill_books:item/skill_book_black" },
-    { "predicate": { "pmmo_skill_books:configuration": 12 }, "model": "pmmo_skill_books:item/skill_book_purple" },
-
-    { "predicate": { "pmmo_skill_books:configuration": 25 }, "model": "pmmo_skill_books:item/skill_book_green_iron" },
-    { "predicate": { "pmmo_skill_books:configuration": 27 }, "model": "pmmo_skill_books:item/skill_book_blue_iron" },
-    { "predicate": { "pmmo_skill_books:configuration": 30 }, "model": "pmmo_skill_books:item/skill_book_black_iron" },
-    { "predicate": { "pmmo_skill_books:configuration": 32 }, "model": "pmmo_skill_books:item/skill_book_purple_iron" },
-
-    { "predicate": { "pmmo_skill_books:configuration": 45 }, "model": "pmmo_skill_books:item/skill_book_green_gold" },
-    { "predicate": { "pmmo_skill_books:configuration": 47 }, "model": "pmmo_skill_books:item/skill_book_blue_gold" },
-    { "predicate": { "pmmo_skill_books:configuration": 50 }, "model": "pmmo_skill_books:item/skill_book_black_gold" },
-    { "predicate": { "pmmo_skill_books:configuration": 52 }, "model": "pmmo_skill_books:item/skill_book_purple_gold" },
-
-    { "predicate": { "pmmo_skill_books:configuration": 65 }, "model": "pmmo_skill_books:item/skill_book_green_emerald" },
-    { "predicate": { "pmmo_skill_books:configuration": 67 }, "model": "pmmo_skill_books:item/skill_book_blue_emerald" },
-    { "predicate": { "pmmo_skill_books:configuration": 70 }, "model": "pmmo_skill_books:item/skill_book_black_emerald" },
-    { "predicate": { "pmmo_skill_books:configuration": 72 }, "model": "pmmo_skill_books:item/skill_book_purple_emerald" },
-
-    { "predicate": { "pmmo_skill_books:configuration": 85 }, "model": "pmmo_skill_books:item/skill_book_green_diamond" },
-    { "predicate": { "pmmo_skill_books:configuration": 87 }, "model": "pmmo_skill_books:item/skill_book_blue_diamond" },
-    { "predicate": { "pmmo_skill_books:configuration": 90 }, "model": "pmmo_skill_books:item/skill_book_black_diamond" },
-    { "predicate": { "pmmo_skill_books:configuration": 92 }, "model": "pmmo_skill_books:item/skill_book_purple_diamond" },
-
+    { "predicate": { "pmmo_skill_books:configuration": 0 }, "model": "pmmo_skill_books:item/skill_book_plain" },
+    { "predicate": { "pmmo_skill_books:configuration": 20 }, "model": "pmmo_skill_books:item/skill_book_iron" },
+    { "predicate": { "pmmo_skill_books:configuration": 40 }, "model": "pmmo_skill_books:item/skill_book_gold" },
+    { "predicate": { "pmmo_skill_books:configuration": 60 }, "model": "pmmo_skill_books:item/skill_book_emerald" },
+    { "predicate": { "pmmo_skill_books:configuration": 80 }, "model": "pmmo_skill_books:item/skill_book_diamond" },
     { "predicate": { "pmmo_skill_books:configuration": 100 }, "model": "pmmo_skill_books:item/insignia_plain" },
     { "predicate": { "pmmo_skill_books:configuration": 120 }, "model": "pmmo_skill_books:item/insignia_iron" },
     { "predicate": { "pmmo_skill_books:configuration": 140 }, "model": "pmmo_skill_books:item/insignia_gold" },

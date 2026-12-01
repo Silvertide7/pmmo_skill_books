@@ -41,7 +41,7 @@ There's one item, `skill_grant`. Every book or insignia variant is the same item
 | `experience_cost` | int | vanilla XP levels paid on use (`xpLevelCost`); ≤ 0 means free |
 | `texture_type` | string | `skillbook` (default) or `insignia` |
 | `rank` | string | `plain` (default), `iron`, `gold`, `emerald`, `diamond` |
-| `color` | string | a `data/Color` name or `#rrggbb`, default `blue`. Stored in the record as an RGB int |
+| `color` | string | a `data/Color` name or `#rrggbb`, default `blue`. Stored in the record as an RGB int; a name's RGB depends on `texture_type` |
 
 Only `SkillGrantData.read` / `writeTo` touch this NBT. `read` parses strings into enums once (with `Locale.ROOT`) and returns empty unless there's at least one skill, a valid application type, and a value > 0. `describeInvalidData` says which check failed. Unknown texture type, rank, or color fall back to the defaults. `writeTo` writes a color's name when it matches a named color, else hex.
 
@@ -59,14 +59,13 @@ Networking: bump `PacketHandler.PROTOCOL_VERSION` whenever a packet's format cha
 
 Item models can't read NBT, so `client/SkillGrantModelProperty` turns the NBT into a float predicate `pmmo_skill_books:configuration`:
 
-- books: `color (1–13) + rank`
-- insignias: `100 + rank`
+`(insignia ? 100 : 0) + rank (plain 0, iron 20, gold 40, emerald 60, diamond 80)`
 
-with rank plain 0, iron 20, gold 40, emerald 60, diamond 80. `models/item/skill_grant.json` maps each value to a model. Minecraft picks the **last** override whose value is ≤ the property, so overrides must stay sorted ascending.
+`models/item/skill_grant.json` maps those 10 values to `skill_book_<rank>` / `insignia_<rank>`. Minecraft picks the **last** override whose value is ≤ the property, so overrides must stay sorted ascending.
 
-**Insignias are tinted:** `insignia_<rank>` has `layer0` = `insignia_<rank>_base` (untinted) and `layer1` = `insignia_<rank>_overlay`, a greyscale overlay that `ClientModEvents.onRegisterItemColors` multiplies by the NBT color (tint index 1 = layer1). Any color works at any rank. Tinting only darkens, so overlays keep their brightest tone near white, and the base and overlay must not overlap.
+The color isn't in the model. Every model is `layer0` = a greyscale overlay (`skill_book_overlay`, `insignia_<rank>_overlay`) and `layer1` = an untinted base (`skill_book_<rank>`, `insignia_<rank>_base`). `ClientModEvents.onRegisterItemColors` multiplies tint index 0 (layer0) by the NBT color; items without valid data are tinted as blue books. The base is layer1 so it draws over the overlay where they overlap (books share one overlay that the rank bases partly cover). Tinting only darkens, so overlays keep their brightest tone at or near 255.
 
-**Books are still pre-colored** (`skill_book_<color>[_<rank>]`, green/blue/black/purple × all ranks). Any other book color, or a hex with no name, renders blue; `SKILL_BOOK_COLORS` lists the colors with art. Books are next to move to base + overlay, after which the property becomes `(insignia ? 100 : 0) + rank` and `SKILL_BOOK_COLORS` / `colorOffset` go away.
+`data/Color` maps the 13 names to hex values fitted to the old pre-colored art. Blue, green, black and purple have a separate book hex (`rgb(TextureType)`) because the old books were darker than the old insignias. Changing these values changes how existing modpack items look.
 
 ## Creative tab
 

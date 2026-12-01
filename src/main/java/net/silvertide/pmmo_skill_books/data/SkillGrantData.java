@@ -49,15 +49,16 @@ public record SkillGrantData(String nameKey, List<String> skills, ApplicationTyp
                 return Optional.empty();
             }
 
+            TextureType textureType = parseEnum(TextureType.class, tag.getString(NBT_TEXTURE_TYPE), TextureType.SKILLBOOK);
             return Optional.of(new SkillGrantData(
                     tag.getString(NBT_NAME),
                     skills,
                     applicationType,
                     applicationValue,
                     tag.getInt(NBT_XP_LEVEL_COST),
-                    parseEnum(TextureType.class, tag.getString(NBT_TEXTURE_TYPE), TextureType.SKILLBOOK),
+                    textureType,
                     parseEnum(Rank.class, tag.getString(NBT_RANK), Rank.PLAIN),
-                    parseColor(tag.getString(NBT_COLOR))));
+                    parseColor(tag.getString(NBT_COLOR), textureType)));
         });
     }
 
@@ -92,7 +93,7 @@ public record SkillGrantData(String nameKey, List<String> skills, ApplicationTyp
         tag.putInt(NBT_XP_LEVEL_COST, xpLevelCost);
         tag.putString(NBT_TEXTURE_TYPE, lowercaseName(textureType));
         tag.putString(NBT_RANK, lowercaseName(rank));
-        tag.putString(NBT_COLOR, Color.byRgb(color).map(SkillGrantData::lowercaseName).orElse(String.format("#%06x", color)));
+        tag.putString(NBT_COLOR, Color.byRgb(color, textureType).map(SkillGrantData::lowercaseName).orElse(String.format("#%06x", color)));
         stack.getOrCreateTag().put(PMMOSkillBooks.MOD_ID, tag);
     }
 
@@ -138,15 +139,15 @@ public record SkillGrantData(String nameKey, List<String> skills, ApplicationTyp
     }
 
     /** A {@link Color} name or "#rrggbb". Anything else is blue. */
-    private static int parseColor(String value) {
+    private static int parseColor(String value, TextureType textureType) {
         if (value.startsWith("#") && value.length() == 7) {
             try {
                 return Integer.parseInt(value.substring(1), 16);
             } catch (NumberFormatException notHex) {
-                return Color.BLUE.rgb();
+                return Color.BLUE.rgb(textureType);
             }
         }
-        return parseEnum(Color.class, value, Color.BLUE).rgb();
+        return parseEnum(Color.class, value, Color.BLUE).rgb(textureType);
     }
 
     private static String lowercaseName(Enum<?> value) {

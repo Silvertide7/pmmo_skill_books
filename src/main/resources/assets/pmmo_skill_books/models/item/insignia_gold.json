@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "pmmo_skill_books:item/insignia_gold_base",
-    "layer1": "pmmo_skill_books:item/insignia_gold_overlay"
+    "layer0": "pmmo_skill_books:item/insignia_gold_overlay",
+    "layer1": "pmmo_skill_books:item/insignia_gold_base"
   }
 }
